@@ -79,20 +79,11 @@ Ex: Avoid using words like ```user```, ```lock```, or ```table```.
 
 Here are the list of reserved words for [PostgreSQL](https://www.postgresql.org/docs/9.3/static/sql-keywords-appendix.html "PostgreSQL"), [MySQL](https://dev.mysql.com/doc/refman/5.7/en/reserved-words.html "MySQL"), [Oracle](http://docs.oracle.com/database/121/SQLRF/ap_keywd.htm#SQLRF022 "Oracle"), and [MSSQL](https://technet.microsoft.com/en-us/library/ms189822.aspx "MSSQL").
 
-## Singular relations
+## Singular relations vs Plural relations
 ---
-**Tables, views, and other relations that hold data should have singular names, not plural.** This means our tables and views would be named ```team```, not ```teams```.
-Rather than going into the relational algebra explanation of why this is correct I'll give a few practical reasons.
+**Tables, views, and other relations that hold data should have plural names, not singular.** This means our tables and views would be named ```teams```, not ```team```.
 
-**They're Consistent.** It's possible to have a relation that holds a single row. Is it still plural?
-
-**They're unambiguous.** Using only singular names means you don't need to determine how to pluralize nouns.
-
-Ex: Does a "Person" object go into a "Persons" relation or a "People" one? How about an "Octopus" object? Octopuses? Octopi? Octopodes?
-
-**Straightforward 4GL Translation.** Singular names allow you to directly translate from 4GL objects to database relations. You may need to remove some underscores and switch to camel case but the name translation will always be straight forward.
-
-Ex: ```team_member``` unambigously becomes the class ```TeamMember``` in Java or the variable ```team_member``` in Python.
+Ex: ```team_members``` table becomes the class ```TeamMember``` in Java or the variable ```team_member``` in Python.
 
 ## Key Fields
 ---
