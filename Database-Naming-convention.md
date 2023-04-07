@@ -1,4 +1,17 @@
 ## Importance of naming conventions
+
+- When naming something, always try and imagine how it would be read by someone who knows less about the domain than you do. Can you make things easier for them?
+- Don't be verbose. Keep names short, but not so short that they become cryptic. Write `customer` instead of `cust`.
+- In general, use `snake_case`. There are some exceptions in this guide, but it's a good default.
+- Don't repeat yourself. Try to stay away from names that contain repeated words.
+- Make use of context. If your view or table is called `users` don't name your field `user_name`. Instead, you can just use `name` and the fact that it applies to a user can be implied.
+- Keep names the same. Wherever possible, try and keep names the same throughout the system. Use the name that we want to consume in the end. For instance, if a value is called `name` in Liger, don't use the name `user_name` in other places.
+- If possible, make names descriptive of the type of data it is. For instance, we'll add a `_at` suffix to all timestamps, or a `number_of_` prefix to quantities.
+- Be cautious of acronyms unless they are well known. Be especially careful with acronyms you come up with yourself.
+- Don't tack on unnecessary or confusing prefixes, suffixes or numbers on names. Don't use things like `new_users`, `users_v2`, `users1`, `users_test`.
+- If you're replacing an artifact and you want to keep the old artifact around temporarily, use the same name for the new one and instead rename the old one. Be vigilant in cleaning up these legacy artifacts when they are no longer needed.
+- Use a `buda_` prefix to signal that a specific component within a set of shared components (like Kinesis streams, Lambda Functions and Firehose Delivery Streams) is part of the Buda system.
+
 ---
 ### Names are long lived
 
@@ -15,20 +28,6 @@ Once they are set, changing them may break dependent applications. This is all t
 Having consistent naming conventions across your data model means that developers will need to spend less time looking up the names of tables, views, and columns. Writing and debugging SQL is easier when you know that ```person_id``` must be a foreign key to the ```id``` field of the ```person``` table.
 
 Having a good set of naming conventions in Liger has served us well. This guide uses the [Liger conventions](https://github.com/bufferapp/liger/blob/master/naming_conventions.md) as a basis, but it's expanded to cover the wider footprint of our whole data architecture, and capture the specific conventions we follow to simplify and standardize things in Buda.
-
-## General
-
-- When naming something, always try and imagine how it would be read by someone who knows less about the domain than you do. Can you make things easier for them?
-- Don't be verbose. Keep names short, but not so short that they become cryptic. Write `customer` instead of `cust`.
-- In general, use `snake_case`. There are some exceptions in this guide, but it's a good default.
-- Don't repeat yourself. Try to stay away from names that contain repeated words.
-- Make use of context. If your view or table is called `users` don't name your field `user_name`. Instead, you can just use `name` and the fact that it applies to a user can be implied.
-- Keep names the same. Wherever possible, try and keep names the same throughout the system. Use the name that we want to consume in the end. For instance, if a value is called `name` in Liger, don't use the name `user_name` in other places.
-- If possible, make names descriptive of the type of data it is. For instance, we'll add a `_at` suffix to all timestamps, or a `number_of_` prefix to quantities.
-- Be cautious of acronyms unless they are well known. Be especially careful with acronyms you come up with yourself.
-- Don't tack on unnecessary or confusing prefixes, suffixes or numbers on names. Don't use things like `new_users`, `users_v2`, `users1`, `users_test`.
-- If you're replacing an artifact and you want to keep the old artifact around temporarily, use the same name for the new one and instead rename the old one. Be vigilant in cleaning up these legacy artifacts when they are no longer needed.
-- Use a `buda_` prefix to signal that a specific component within a set of shared components (like Kinesis streams, Lambda Functions and Firehose Delivery Streams) is part of the Buda system.
 
 ## Types
 
@@ -92,7 +91,7 @@ Ex: ```team_members``` table becomes the class ```TeamMember``` in Java or the v
 Single column primary key fields should be named ```id```. It's short, simple, and unambiguous. This means that when you're writing SQL you don't have to remember the names of the fields to join on.
 
 ```sql
-CREATE TABLE person (
+CREATE TABLE persons (
   id            bigint PRIMARY KEY,
   full_name     text NOT NULL,
   birth_date    date NOT NULL);
@@ -105,7 +104,7 @@ Some guides suggest prefixing the table name in the primary key field name, ie. 
 Foreign key fields should be a combination of the name of the referenced table and the name of the referenced fields. For single column foreign keys (by far the most common case) this will be something like ```foo_id```.
 
 ```sql
-CREATE TABLE team_member (
+CREATE TABLE team_members (
   team_id       bigint NOT NULL REFERENCES team(id),
   person_id     bigint NOT NULL REFERENCES person(id),
   CONSTRAINT team_member_pkey PRIMARY KEY (team_id, person_id));
@@ -123,7 +122,7 @@ This also includes names generated by ORMs. Many ORMs default to creating indexe
 Indexes should be explicitly named and include both the table name and the column name(s) indexed. Including the column names make it much easier to read through SQL explain plans. If an index is named ```foobar_ix1``` then you would need to look up what columns that index covers to understand if it is being used correctly.
 
 ```sql
-CREATE TABLE person (
+CREATE TABLE persons (
   id          bigserial PRIMARY KEY,
   email       text NOT NULL,
   first_name  text NOT NULL,
@@ -136,11 +135,11 @@ CREATE INDEX person_ix_first_name_last_name ON person (first_name, last_name);
 Explain plans will now be easy to understand. We can clearly see that the index on first name and last name, ie. ```person_ix_first_name_last_name```, is being used:
 
 ```sql
-=# EXPLAIN SELECT * FROM person WHERE first_name = 'alice' AND last_name = 'smith';
+=# EXPLAIN SELECT * FROM persons WHERE first_name = 'alice' AND last_name = 'smith';
 
                                           QUERY PLAN                                          
 ----------------------------------------------------------------------------------------------
- Index Scan using person_ix_first_name_last_name on person  (cost=0.15..8.17 rows=1 width=72)
+ Index Scan using person_ix_first_name_last_name on persons  (cost=0.15..8.17 rows=1 width=72)
    Index Cond: ((first_name = 'alice'::text) AND (last_name = 'smith'::text))
 (2 rows)
 ```
@@ -150,11 +149,11 @@ Explain plans will now be easy to understand. We can clearly see that the index 
 Similar to indexes, constraints should given descriptive names. This is especially true for check constraints. It's much easier to diagnose an errant insert if the check constraint that was violated lets you know the cause.
 
 ```sql
-CREATE TABLE team (
+CREATE TABLE teams (
   id          bigserial PRIMARY KEY,
   name        text NOT NULL);
 
-CREATE TABLE team_member (
+CREATE TABLE team_members (
   team_id     bigint REFERENCES team(id),
   person_id   bigint REFERENCES person(id),
   CONSTRAINT team_member_pkey PRIMARY KEY (team_id, person_id));
@@ -163,8 +162,8 @@ CREATE TABLE team_member (
 Notice how PostgreSQL does a good job of giving descriptive names to the foreign key constraints.
 
 ```sql
-=# \d team_member
-   Table "public.team_member"
+=# \d team_members
+   Table "public.team_members"
   Column   |  Type  | Modifiers 
 -----------+--------+-----------
  team_id   | bigint | not null
@@ -179,8 +178,8 @@ Foreign-key constraints:
 If we try inserting a row that violates one of these constraints we immediately know the cause just based on the constraint name:
 
 ```sql
-INSERT INTO team_member(team_id, person_id) VALUES (1234, 5678);
-ERROR:  insert or update on table "team_member" violates foreign key constraint "team_member_team_id_fkey"
+INSERT INTO team_members(team_id, person_id) VALUES (1234, 5678);
+ERROR:  insert or update on table "team_members" violates foreign key constraint "team_member_team_id_fkey"
 DETAIL:  Key (team_id)=(1234) is not present in table "team".
 ```
 
@@ -188,12 +187,12 @@ Similarly, if we try inserting an email address that is not lower case into the 
 
 ```sql
 -- This insert will work:
-INSERT INTO person (email, first_name, last_name) VALUES ('alice@example.com', 'Alice', 'Anderson');
+INSERT INTO persons (email, first_name, last_name) VALUES ('alice@example.com', 'Alice', 'Anderson');
 INSERT 0 1
 
 -- This insert will not work:
-INSERT INTO person (email, first_name, last_name) VALUES ('bob@EXAMPLE.com', 'Bob', 'Barker');
-ERROR:  new row for relation "person" violates check constraint "person_ck_email_lower_case"
+INSERT INTO persons (email, first_name, last_name) VALUES ('bob@EXAMPLE.com', 'Bob', 'Barker');
+ERROR:  new row for relation "persons" violates check constraint "person_ck_email_lower_case"
 DETAIL:  Failing row contains (2, bob@EXAMPLE.com, Bob, Barker).
 ```
 
